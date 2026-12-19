@@ -1,0 +1,107 @@
+SESAMEAI LOCATION-BASED DATASET – ENHANCED VERSION 2
+=====================================================
+
+MAIN DATASET
+------------
+SesameAI_400K_Enhanced_Model_Dataset.csv
+400,000 rows × 124 columns
+One row = one simulated pre-sowing sesame farm scenario.
+
+SUPPORT FILES
+-------------
+- SesameAI_400K_Enhanced_Data_Dictionary.csv: definition, units, role and notes for every column.
+- SesameAI_Training_Config.json: recommended regression features, targets, exclusions and temporal split.
+- This README: practical use and limitations.
+
+WHAT WAS IMPROVED FROM THE UPLOADED FILE
+----------------------------------------
+1. Fixed cumulative rainfall order so previous 7-day <= 30-day <= 90-day rainfall.
+2. Fixed temperature ordering so minimum <= current/mean <= maximum.
+3. Fixed forecast rainfall ordering so 7-day <= 14-day cumulative rainfall.
+4. Fixed 14-day forecast maximum temperature and rain probability fields.
+5. Recomputed soil moisture profiles using recent rainfall, texture, organic carbon and evaporative demand scenario inputs.
+6. Added root-zone soil moisture average and Dry/Adequate/Wet status.
+7. Added soil physical properties: bulk density, CEC and available water capacity.
+8. Added historical climate rainfall normals by crop growth stages.
+9. Added prediction, sowing, historical-weather and forecast dates/timestamps.
+10. Added representative sesame cultivar names by state where example cultivars are listed in public sesame package guidance.
+11. Added crop duration and row/plant spacing.
+12. Recomputed yield, production, suitability, weather risk and yield category targets using transparent scenario rules.
+13. Added chronological train/validation/test split by scenario year.
+14. Added explicit source/provenance and location-resolution fields.
+15. Audited 400,000 rows for missing required fields and formula/logic consistency.
+
+HOW TO USE FOR THE MODEL
+------------------------
+Primary regression target:
+    yield_kg_ha
+
+Derived production output:
+    production_kg = land_area_ha * yield_kg_ha
+
+Secondary classification targets:
+    cultivation_suitability
+    weather_risk
+    yield_category
+
+Recommended temporal split:
+    train:      scenario years 2000–2018
+    validation: scenario years 2019–2021
+    test:       scenario years 2022–2025
+
+Recommended regression features are listed in SesameAI_Training_Config.json.
+Do not include yield_kg_ha, production_kg, yield bounds, suitability outputs,
+weather-risk outputs, yield_category, IDs, provenance fields, or split labels as
+model input features. Never use target-derived columns to predict their own target.
+
+LOCATION COLUMNS
+----------------
+latitude and longitude are state-region proxy coordinates, not true farm GPS.
+location_accuracy_placeholder_m is blank by design. location_resolution identifies
+the precision. The file does not contain true farm boundaries/polygons.
+Do not call live soil/weather APIs using the proxy coordinates.
+
+REAL APPLICATION INTEGRATION
+-----------------------------
+For a real farmer request, the application should:
+1. Obtain GPS coordinates only after the farmer grants device location permission.
+2. Allow the farmer to draw/select the field boundary or enter field area.
+3. Resolve district/state from the real coordinate and boundary dataset.
+4. Fetch soil-map estimates from a documented soil data provider; label them as estimates.
+5. Prefer the farmer's Soil Health Card or lab report for measured pH, EC, OC and NPK.
+6. Fetch weather forecast at the real coordinates and save provider, issue time and
+   forecast-valid period.
+7. Obtain soil moisture from an in-field calibrated sensor or clearly identified
+   modelled soil-moisture estimate; do not confuse the two.
+8. Collect actual harvest kg and harvested area for future ground-truth training.
+
+IMPORTANT
+---------
+This file is deliberately a synthetic demonstration dataset. It is designed for
+application, ETL, feature engineering, model-pipeline and dashboard testing.
+Synthetic rows do not represent real farms, exact GPS locations, actual soil tests,
+sensor observations, weather observations, forecasts or actual sesame harvests.
+A model trained and tested on these generated labels learns the simulator's
+relationships. Its test score is not real-world agricultural accuracy.
+
+SCIENTIFIC NOTES / REFERENCE LINKS
+----------------------------------
+- Sesame package of practices (soil pH, temperature, sowing windows, seed rate,
+  irrigation and state-wise cultivar examples):
+  https://health.vikaspedia.in/viewcontent/agriculture/crop-production/package-of-practices/oilseeds/sesame-1?lgn=en
+- SoilGrids global soil maps: 250 m resolution, six depth intervals:
+  https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs.html
+- Open-Meteo forecast documentation (coordinates, forecast up to 16 days,
+  weather and modelled soil-moisture/soil-temperature variables):
+  https://open-meteo.com/en/docs
+- Survey of India / NWIC district boundary dataset:
+  https://nwdp.nwic.gov.in/dataset/district-boundary
+
+FINAL VALIDATION
+----------------
+Expected rows: 400,000
+Expected columns: 124
+All required cells populated; GPS accuracy intentionally blank because the
+coordinates are regional proxies rather than actual device GPS fixes.
+All tested cumulative rainfall, temperature, forecast, soil-texture, yield-bound,
+production arithmetic, date, and classification-label checks passed.

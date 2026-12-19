@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.streamlit/secrets.toml
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+catboost_info/
+
+# Large Datasets (keep README & small configs)
+data/syntethic/x/*.csv
+data/original/*.csv
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.pytest_cache/
