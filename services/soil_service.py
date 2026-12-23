@@ -59,14 +59,12 @@ def fetch_soilgrids_profile(lat: float, lon: float) -> Dict[str, Any]:
         ("lat", round(float(lat), 5)),
         ("property", "phh2o"),
         ("property", "soc"),
-        ("property", "nitrogen"),
         ("property", "clay"),
         ("property", "sand"),
         ("property", "silt"),
         ("property", "bdod"),
         ("property", "cec"),
         ("depth", "0-5cm"),
-        ("depth", "5-15cm"),
         ("depth", "15-30cm"),
         ("value", "mean"),
     ]
@@ -75,7 +73,7 @@ def fetch_soilgrids_profile(lat: float, lon: float) -> Dict[str, Any]:
         resp = requests.get(
             SOILGRIDS_BASE_URL,
             params=params,
-            timeout=API_TIMEOUT_SECONDS,
+            timeout=max(API_TIMEOUT_SECONDS, 22),
         )
         resp.raise_for_status()
         payload = resp.json()

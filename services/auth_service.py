@@ -55,9 +55,14 @@ def bootstrap_admin_from_env() -> Tuple[bool, str]:
     try:
         with get_connection() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1")
-            if cur.fetchone() is not None:
-                return True, "Admin account already exists."
+            cur.execute("SELECT id, username, password_hash FROM users WHERE role = 'admin' LIMIT 1")
+            existing = cur.fetchone()
+            if existing is not None:
+                if existing["username"] == admin_user.strip() and not verify_password(admin_pass, existing["password_hash"]):
+                    new_hash = hash_password(admin_pass, min_length=1)
+                    cur.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, existing["id"]))
+                    conn.commit()
+                return True, "Admin account ready."
 
             pw_hash = hash_password(admin_pass, min_length=1)
             cur.execute(

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SesameAI — Smart Sesame Farming Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=3.1" />
+</head>
+<body>
+  <div id="scroll-progress"></div>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== VIEW 0: ANIMATED LOGIN & SIGN UP PAGE ==================== -->
+  <div id="view-auth" class="view">
+    <div class="auth-shell">
+      <div class="auth-showcase">
+        <div class="auth-orb orb-1"></div>
+        <div class="auth-orb orb-2"></div>
+        <div style="position:relative;z-index:2;">
+          <a class="brand" style="color:#fff;" onclick="switchView('landing')">
+            <span class="brand-badge">🌿</span>
+            <span>SesameAI</span>
+          </a>
+        </div>
+        <div style="position:relative;z-index:2;max-width:440px;">
+          <div class="hero-pill" style="background:rgba(255,255,255,0.14);color:#dcfce7;">
+            <span class="pulse-dot"></span>
+            <span>Precision Sesame Intelligence</span>
+          </div>
+          <h2 style="font-size:2.35rem;font-weight:800;line-height:1.15;margin-bottom:0.9rem;">
+            Smarter Sesame Decisions Start Here.
+          </h2>
+          <p style="color:#bbf7d0;font-size:1rem;line-height:1.6;margin-bottom:1.6rem;">
+            Sign in to access your interactive farm boundary map, soil &amp; weather analytics, or the enterprise Admin Command Center.
+          </p>
+          <div class="visual-grid">
+            <div class="v-card">
+              <div class="v-label">Farmer Portal</div>
+              <div class="v-val" style="font-size:1.05rem;">Interactive Map &amp; Yield</div>
+            </div>
+            <div class="v-card">
+              <div class="v-label">Admin Portal</div>
+              <div class="v-val" style="font-size:1.05rem;">Users, Farms &amp; Audits</div>
+            </div>
+          </div>
+        </div>
+        <div style="position:relative;z-index:2;font-size:0.85rem;color:#86efac;">
+          © 2026 SesameAI · Precision Agriculture Platform
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-card" id="auth-card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <h2 id="auth-heading" style="font-size:1.4rem;font-weight:800;">Welcome Back</h2>
+            <button class="btn btn-outline" style="padding:0.4rem 0.75rem;font-size:0.8rem;" onclick="switchView('landing')">← Home</button>
+          </div>
+
+          <div class="role-switch">
+            <button class="role-pill active" id="role-btn-farmer" onclick="setAuthRole('farmer')">🌾 User / Farmer</button>
+            <button class="role-pill" id="role-btn-admin" onclick="setAuthRole('admin')">🛡️ Administrator</button>
+          </div>
+
+          <div class="auth-tabs" id="auth-mode-tabs">
+            <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Sign In</button>
+            <button class="auth-tab" id="tab-btn-signup" onclick="setAuthMode('signup')">Create Account</button>
+          </div>
+
+          <div id="auth-error-box" class="auth-error-banner"></div>
+
+          <!-- Sign In Form -->
+          <form id="form-login" onsubmit="handleLoginSubmit(event)">
+            <div class="input-wrap">
+              <label id="login-user-label">Username</label>
+              <input id="login-user" class="input-ctrl" type="text" placeholder="Enter your username" oninput="clearAuthError()" required />
+            </div>
+            <div class="input-wrap">
+              <label>Password</label>
+              <div class="pw-field-box">
+                <input id="login-pass" class="input-ctrl" type="password" placeholder="Enter your password" oninput="clearAuthError()" required />
+                <button type="button" class="pw-eye" onclick="togglePassword('login-pass')" aria-label="Toggle password">👁️</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;font-size:0.83rem;">
+              <label style="display:flex;align-items:center;gap:0.4rem;color:var(--slate-500);cursor:pointer;">
+                <input type="checkbox" checked /> Remember me
+              </label>
+              <a href="#" style="color:var(--primary);font-weight:600;text-decoration:none;" onclick="event.preventDefault(); showAuthError('Please contact your administrator to reset your password.')">Forgot password?</a>
+            </div>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;">Sign In to Portal →</button>
+          </form>
+
+          <!-- Sign Up Form (User / Farmer) -->
+          <form id="form-signup" style="display:none;" onsubmit="handleSignupSubmit(event)">
+            <div class="input-wrap">
+              <label>Full Name</label>
+              <input id="reg-name" class="input-ctrl" type="text" placeholder="e.g., Rameshbhai Patel" oninput="clearAuthError()" required />
+            </div>
+            <div class="input-wrap">
+              <label>Username (for Login)</label>
+              <input id="reg-user" class="input-ctrl" type="text" placeholder="Minimum 3 characters" oninput="clearAuthError()" required />
+            </div>
+            <div class="input-wrap">
+              <label>Mobile Number</label>
+              <input id="reg-phone" class="input-ctrl" type="text" placeholder="e.g., 9876543210" />
+            </div>
+            <div class="input-wrap">
+              <label>District / Region</label>
+              <input id="reg-dist" class="input-ctrl" type="text" placeholder="e.g., Rajkot, Gujarat" required />
+            </div>
+            <div class="input-wrap">
+              <label>Create Password</label>
+              <div class="pw-field-box">
+                <input id="reg-pass" class="input-ctrl" type="password" placeholder="Minimum 6 characters" oninput="clearAuthError(); updatePasswordStrength(this.value)" required />
+                <button type="button" class="pw-eye" onclick="togglePassword('reg-pass')" aria-label="Toggle password">👁️</button>
+              </div>
+              <div class="strength-track"><div id="pw-strength-bar" class="strength-fill"></div></div>
+              <div id="pw-strength-label" style="font-size:0.74rem;color:var(--slate-500);margin-top:0.2rem;">Password strength</div>
+            </div>
+            <button type="submit" id="signup-submit-btn" class="btn btn-emerald" style="width:100%;">Create Account &amp; Enter →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: LANDING / FRONT PAGE ==================== -->
+  <div id="view-landing" class="view active">
+    <header class="navbar" id="main-navbar">
+      <div class="nav-inner">
+        <a class="brand" onclick="switchView('landing')">
+          <span class="brand-badge">🌿</span>
+          <span>SesameAI</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#hero-sec" data-i18n="nav_home">Home</a>
+          <a href="#features-sec" data-i18n="nav_features">Features</a>
+          <a href="#workflow-sec" data-i18n="nav_how">How It Works</a>
+          <a href="#tech-sec" data-i18n="nav_tech">Technology</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="btn btn-outline" onclick="openAuthPage('farmer', 'login')">Sign In</button>
+          <button class="btn btn-emerald" onclick="openAuthPage('farmer', 'signup')">Sign Up</button>
+          <button class="btn btn-primary" onclick="openAuthPage('admin', 'login')">🛡️ Admin</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" id="hero-sec">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span class="pulse-dot"></span>
+            <span data-i18n="hero_pill">Precision Sesame (Sesamum indicum) Intelligence</span>
+          </div>
+          <h1>
+            <span data-i18n="hero_title_1">Smarter Sesame Farming</span><br />
+            <span data-i18n="hero_title_2">Starts With Your Land.</span>
+          </h1>
+          <p data-i18n="hero_sub">
+            Analyze your farmland, understand soil &amp; weather conditions, and predict sesame cultivation suitability and expected yield using interactive location-based intelligence.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary" onclick="requireAuthOrEnter('farmer', 'signup')">🌱 Analyze My Land</button>
+            <button class="btn btn-emerald" onclick="requireAuthOrEnter('admin', 'login')">🛡️ Admin Portal</button>
+            <a href="#workflow-sec" class="btn btn-outline">See How It Works</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="stat-num count-up" data-target="400000">0</div>
+              <div class="stat-lbl" data-i18n="stat_1">Scenario Records</div>
+            </div>
+            <div>
+              <div class="stat-num count-up" data-target="94" data-suffix="%">0</div>
+              <div class="stat-lbl" data-i18n="stat_2">UI Responsiveness</div>
+            </div>
+            <div>
+              <div class="stat-num count-up" data-target="3">0</div>
+              <div class="stat-lbl">Integrated Portals</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="visual-top">
+            <span>📍 Rajkot, Gujarat · Kharif Plot</span>
+            <span class="badge badge-green">LIVE PREVIEW</span>
+          </div>
+          <div class="visual-grid">
+            <div class="v-card">
+              <div class="v-label">Suitability</div>
+              <div class="v-val" style="color:#4ade80;">Suitable</div>
+              <div class="v-bar-bg"><div class="v-bar-fill" style="width:91%;"></div></div>
+            </div>
+            <div class="v-card">
+              <div class="v-label">Expected Yield</div>
+              <div class="v-val">940 kg/ha</div>
+              <div class="v-bar-bg"><div class="v-bar-fill" style="width:82%;"></div></div>
+            </div>
+            <div class="v-card">
+              <div class="v-label">Soil pH &amp; Moisture</div>
+              <div class="v-val">7.2 pH · 18%</div>
+              <div class="v-bar-bg"><div class="v-bar-fill" style="width:76%;"></div></div>
+            </div>
+            <div class="v-card">
+              <div class="v-label">Total Production (2.4 ha)</div>
+              <div class="v-val">2,256 kg</div>
+              <div class="v-bar-bg"><div class="v-bar-fill" style="width:88%;"></div></div>
+            </div>
+          </div>
+          <div style="font-size:0.82rem;color:#bbf7d0;display:flex;justify-content:space-between;align-items:center;padding-top:0.5rem;border-top:1px solid rgba(255,255,255,0.12);">
+            <span>🌦️ 29.4°C · Low Weather Risk</span>
+            <button class="btn btn-emerald" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="requireAuthOrEnter('farmer', 'login')">Sign In &amp; Try →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features-sec">
+      <div class="section-head reveal">
+        <span class="section-tag">CAPABILITIES</span>
+        <h2 data-i18n="feat_heading">Everything a Modern Sesame Grower Needs</h2>
+        <p data-i18n="feat_sub">Designed with precision agronomy, animated telemetry, and zero-friction farmer workflows.</p>
+      </div>
+      <div class="cards-3">
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">📍</div>
+          <h3>GPS &amp; Boundary Mapping</h3>
+          <p>Capture device GPS or draw your exact field polygon on satellite maps to compute area in hectares and acres.</p>
+        </div>
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">🧪</div>
+          <h3>Smart Soil Intelligence</h3>
+          <p>Inspect pH, organic carbon, NPK, CEC, and texture fractions with clear lab vs satellite estimate provenance.</p>
+        </div>
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">🌦️</div>
+          <h3>Live Weather &amp; 14-Day Forecast</h3>
+          <p>Monitor temperature, rainfall, humidity, solar radiation, ET₀, and vapour pressure deficit in real time.</p>
+        </div>
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">💧</div>
+          <h3>Root-Zone Moisture</h3>
+          <p>Track soil moisture across 0–10 cm, 10–30 cm, 30–60 cm, and 60–100 cm depths with stress alerts.</p>
+        </div>
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">🌾</div>
+          <h3>Yield &amp; Production Estimator</h3>
+          <p>Estimate expected sesame yield (kg/ha &amp; kg/acre) and total farm harvest in kg, quintals, and tonnes.</p>
+        </div>
+        <div class="feature-card reveal-scale">
+          <div class="f-icon">🛡️</div>
+          <h3>Dedicated User &amp; Admin Panels</h3>
+          <p>Farmers get a simple guided portal while admins manage users, farms, datasets, models, and audit logs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow-sec" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);max-width:100%;">
+      <div style="max-width:1280px;margin:0 auto;">
+        <div class="section-head reveal">
+          <span class="section-tag">INTERACTIVE WORKFLOW</span>
+          <h2>5-Step Precision Sesame Pipeline</h2>
+          <p>Click any step below to inspect how SesameAI transforms farm coordinates into actionable insights.</p>
+        </div>
+        <div class="workflow-row">
+          <div class="step-node reveal active" onclick="selectWorkflowStep(0, this)"><div class="step-num">1</div><strong>Location</strong><div style="font-size:0.8rem;color:var(--slate-500);">GPS &amp; Polygon</div></div>
+          <div class="step-node reveal" onclick="selectWorkflowStep(1, this)"><div class="step-num">2</div><strong>Soil</strong><div style="font-size:0.8rem;color:var(--slate-500);">pH, OC, Texture</div></div>
+          <div class="step-node reveal" onclick="selectWorkflowStep(2, this)"><div class="step-num">3</div><strong>Weather</strong><div style="font-size:0.8rem;color:var(--slate-500);">Forecast &amp; Climate</div></div>
+          <div class="step-node reveal" onclick="selectWorkflowStep(3, this)"><div class="step-num">4</div><strong>AI Analysis</strong><div style="font-size:0.8rem;color:var(--slate-500);">Suitability &amp; Yield</div></div>
+          <div class="step-node reveal" onclick="selectWorkflowStep(4, this)"><div class="step-num">5</div><strong>Insights</strong><div style="font-size:0.8rem;color:var(--slate-500);">Farmer Guidance</div></div>
+        </div>
+        <div class="workflow-detail reveal" id="workflow-detail-box">
+          <div>
+            <strong id="wf-title" style="font-size:1.08rem;color:var(--primary);">Step 1: GPS &amp; Farmland Polygon</strong>
+            <p id="wf-desc" style="color:var(--slate-500);font-size:0.93rem;margin-top:0.2rem;">Farmer clicks Get Location or draws field boundaries on an interactive satellite map to compute exact hectares and acres.</p>
+          </div>
+          <button class="btn btn-primary" onclick="requireAuthOrEnter('farmer', 'login')">Launch Farmer Panel →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tech-sec">
+      <div class="section-head reveal">
+        <span class="section-tag">TECHNOLOGY STACK</span>
+        <h2>Built for Precision &amp; Scale</h2>
+        <p>FastAPI reactive frontend architecture paired with geospatial, weather, and agricultural data standards.</p>
+      </div>
+      <div class="cards-3">
+        <div class="feature-card reveal-left"><h3>🛰️ Geospatial &amp; GPS</h3><p>Leaflet interactive maps, polygon area calculation, and OpenStreetMap reverse geocoding.</p></div>
+        <div class="feature-card reveal-scale"><h3>🌤️ Weather &amp; Climate</h3><p>Open-Meteo 14-day forecasts paired with NASA POWER multi-year seasonal climate normals.</p></div>
+        <div class="feature-card reveal-right"><h3>⚡ Reactive UI</h3><p>FastAPI static delivery with smooth CSS3 animations, Chart.js analytics, and instant state updates.</p></div>
+      </div>
+    </section>
+
+    <footer style="background:#0f172a;color:#cbd5e1;padding:2.4rem 1.5rem;text-align:center;">
+      <div style="font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:0.4rem;">🌿 SesameAI</div>
+      <div style="font-size:0.88rem;color:#94a3b8;">Precision Smart Sesame Farming Platform · Front Page, User Panel &amp; Admin Panel</div>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: USER / FARMER PANEL ==================== -->
+  <div id="view-farmer" class="view">
+    <div class="portal-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="brand" onclick="switchView('landing')">
+            <span class="brand-badge">🌾</span>
+            <span>SesameAI</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--slate-500);margin-top:0.3rem;">Farmer / User Portal</div>
+          <div class="side-nav">
+            <button class="side-btn active" onclick="switchFarmerTab('overview', this)">📊 Overview</button>
+            <button class="side-btn" onclick="switchFarmerTab('analyzer', this)">🌱 New Farm Analysis</button>
+            <button class="side-btn" onclick="switchFarmerTab('map', this)">📍 Interactive Map</button>
+            <button class="side-btn" onclick="switchFarmerTab('farms', this)">🚜 My Farms</button>
+            <button class="side-btn" onclick="switchFarmerTab('reports', this)">📄 Reports</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <button class="btn btn-outline" onclick="logoutUser('farmer')">🚪 Logout</button>
+          <button class="btn btn-primary" onclick="switchView('landing')">← Front Page</button>
+        </div>
+      </aside>
+
+      <main class="portal-main">
+        <div class="topbar">
+          <div>
+            <h2 id="farmer-greeting" style="font-size:1.5rem;font-weight:800;">Welcome! 🌱</h2>
+            <p id="farmer-sub" style="color:var(--slate-500);font-size:0.9rem;">Loading your personal farm records...</p>
+          </div>
+          <button class="btn btn-primary" onclick="switchFarmerTab('analyzer', document.querySelectorAll('#view-farmer .side-btn')[1])">+ New Farm Analysis</button>
+        </div>
+
+        <!-- Farmer Tab: Overview -->
+        <div id="ftab-overview" class="ftab">
+          <div class="kpi-grid-4">
+            <div class="kpi-box"><div class="kpi-title">Latest Suitability</div><div class="kpi-val" id="f-kpi-suit" style="color:var(--primary);">—</div><span class="badge badge-blue" id="f-kpi-suit-sub">No analysis yet</span></div>
+            <div class="kpi-box"><div class="kpi-title">Expected Yield</div><div class="kpi-val" id="f-kpi-yield">—</div><span class="badge badge-blue" id="f-kpi-yield-sub">Add a farm to view</span></div>
+            <div class="kpi-box"><div class="kpi-title">Total Production</div><div class="kpi-val" id="f-kpi-prod">—</div><span class="badge badge-green" id="f-kpi-prod-sub">0.00 Quintals</span></div>
+            <div class="kpi-box"><div class="kpi-title">Saved Farms</div><div class="kpi-val" id="f-kpi-farms">0</div><span class="badge badge-amber" id="f-kpi-risk-sub">Personal Account</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                <h3>7-Day Open-Meteo Weather Trend</h3>
+                <button class="btn btn-outline" style="padding:0.35rem 0.75rem;font-size:0.78rem;" onclick="fetchLiveEnvironment()">🔄 Sync Live APIs</button>
+              </div>
+              <canvas id="farmerWeatherChart" height="170"></canvas>
+            </div>
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                <h3>Root-Zone Moisture (0–100 cm)</h3>
+                <span class="badge badge-amber" id="f-moisture-badge">Awaiting Sync</span>
+              </div>
+              <div id="f-moisture-bars" style="display:flex;flex-direction:column;gap:0.85rem;margin-top:1rem;">
+                <div><div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>0–10 cm (Seed Zone)</span><span id="m-0-10">—</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:10px;"><div id="mb-0-10" class="v-bar-fill" style="width:0%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>10–30 cm (Top Root)</span><span id="m-10-30">—</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:10px;"><div id="mb-10-30" class="v-bar-fill" style="width:0%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>30–60 cm (Mid Root)</span><span id="m-30-60">—</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:10px;"><div id="mb-30-60" class="v-bar-fill" style="width:0%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>60–100 cm (Subsoil)</span><span id="m-60-100">—</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:10px;"><div id="mb-60-100" class="v-bar-fill" style="width:0%;"></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+              <h3>🧪 Live SoilGrids &amp; NASA POWER Climate Snapshot</h3>
+              <span class="badge badge-blue" id="f-env-loc-badge">Click 'Sync Live APIs' or select location on Map</span>
+            </div>
+            <div class="kpi-grid-4" style="margin-bottom:0;">
+              <div class="kpi-box"><div class="kpi-title">Soil pH (SoilGrids)</div><div class="kpi-val" id="live-soil-ph">—</div><span class="badge badge-amber">Modelled Estimate</span></div>
+              <div class="kpi-box"><div class="kpi-title">Organic Carbon</div><div class="kpi-val" id="live-soil-oc">—</div><span class="badge badge-amber">SoilGrids 250m</span></div>
+              <div class="kpi-box"><div class="kpi-title">Current Temp</div><div class="kpi-val" id="live-temp">—</div><span class="badge badge-green">Open-Meteo Live</span></div>
+              <div class="kpi-box"><div class="kpi-title">Seasonal Rain Normal</div><div class="kpi-val" id="live-rain-norm">—</div><span class="badge badge-blue">NASA POWER</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Farmer Tab: Interactive 4-Step Farm Input Wizard (Frontend Only, No ML) -->
+        <div id="ftab-analyzer" class="ftab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+              <h3>🌱 New Sesame Farm Analysis</h3>
+              <span class="badge badge-amber">Frontend UI Demo · No ML Model Applied</span>
+            </div>
+
+            <div class="wiz-stepper">
+              <div class="wiz-step-pill active" id="wiz-pill-1" onclick="goWizardStep(1)">1. Farm &amp; Location</div>
+              <div class="wiz-step-pill" id="wiz-pill-2" onclick="goWizardStep(2)">2. Farming Practices</div>
+              <div class="wiz-step-pill" id="wiz-pill-3" onclick="goWizardStep(3)">3. Fertilizer &amp; Soil</div>
+              <div class="wiz-step-pill" id="wiz-pill-4" onclick="goWizardStep(4)">4. Review &amp; Preview</div>
+            </div>
+
+            <!-- Step 1: Farm & Location -->
+            <div class="wiz-pane active" id="wiz-pane-1">
+              <div class="grid-2" style="margin-bottom:1rem;">
+                <div><label style="font-size:0.84rem;font-weight:700;">Farm / Plot Name</label><input id="f-name" class="input-ctrl" value="Gondal North Plot" /></div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Land Area &amp; Unit</label>
+                  <div style="display:flex;gap:0.5rem;">
+                    <input id="f-area" class="input-ctrl" type="number" step="0.1" value="2.5" oninput="syncAreaConversion()" />
+                    <select id="f-area-unit" class="input-ctrl" style="max-width:130px;" onchange="syncAreaConversion()">
+                      <option value="ha">Hectares</option>
+                      <option value="ac">Acres</option>
+                    </select>
+                  </div>
+                  <div id="f-area-conv" style="font-size:0.78rem;color:var(--primary);font-weight:600;margin-top:0.25rem;">= 6.18 Acres (25,000 m²)</div>
+                </div>
+                <div><label style="font-size:0.84rem;font-weight:700;">State</label><input id="f-state" class="input-ctrl" value="Gujarat" /></div>
+                <div><label style="font-size:0.84rem;font-weight:700;">District / Taluka</label><input id="f-district" class="input-ctrl" value="Rajkot / Gondal" /></div>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <button class="btn btn-outline" type="button" onclick="captureWizardGPS()">📍 Use Current GPS</button>
+                <span id="wiz-gps-status" style="font-size:0.84rem;color:var(--slate-500);align-self:center;">Coordinates: 22.0500, 70.8000 (Demo Default)</span>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-primary" type="button" onclick="goWizardStep(2)">Continue to Practices →</button>
+              </div>
+            </div>
+
+            <!-- Step 2: Farming Practices -->
+            <div class="wiz-pane" id="wiz-pane-2">
+              <div class="grid-2" style="margin-bottom:1rem;">
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Sesame Variety</label>
+                  <select id="f-var" class="input-ctrl">
+                    <option>GT-4 (Gujarat Til-4)</option><option>GT-2</option><option>GT-3</option><option>GT-5</option>
+                    <option>RT-127</option><option>RT-346</option><option>TKG-22</option><option>Phule Til-1</option><option>I don't know</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Planned Sowing Month</label>
+                  <select id="f-month" class="input-ctrl" onchange="updateSeasonBadge()">
+                    <option value="7">July (Kharif)</option><option value="6">June (Kharif)</option><option value="8">August (Late Kharif)</option>
+                    <option value="10">October (Rabi)</option><option value="2">February (Summer)</option><option value="3">March (Summer)</option><option value="0">Not decided yet</option>
+                  </select>
+                  <div id="f-season-badge" style="font-size:0.78rem;color:var(--primary);font-weight:600;margin-top:0.25rem;">Detected Season: Kharif</div>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Irrigation Availability</label>
+                  <select id="f-irr" class="input-ctrl">
+                    <option>Supplemental</option><option>Irrigated</option><option>Rainfed</option><option>I don't know</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Watering Method &amp; Events</label>
+                  <div style="display:flex;gap:0.5rem;">
+                    <select id="f-irr-method" class="input-ctrl"><option>Borewell</option><option>Canal</option><option>Drip</option><option>Sprinkler</option><option>Rain Only</option></select>
+                    <input id="f-irr-events" class="input-ctrl" type="number" min="0" max="15" value="2" style="max-width:95px;" title="Planned waterings" />
+                  </div>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Previous Crop</label>
+                  <select id="f-prev-crop" class="input-ctrl"><option>Groundnut</option><option>Cotton</option><option>Wheat</option><option>Bajra</option><option>Jowar</option><option>Fallow</option><option>I don't know</option></select>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Seed Rate (kg/ha)</label>
+                  <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <input id="f-seed-rate" class="input-ctrl" type="number" step="0.5" value="4.5" />
+                    <label style="font-size:0.8rem;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="f-seed-idk" onchange="toggleInputIdK('f-seed-rate', this.checked)" /> I don't know</label>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <button class="btn btn-outline" type="button" onclick="goWizardStep(1)">← Back</button>
+                <button class="btn btn-primary" type="button" onclick="goWizardStep(3)">Continue to Fertilizer &amp; Soil →</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Fertilizer & Optional Soil Health Card -->
+            <div class="wiz-pane" id="wiz-pane-3">
+              <div style="margin-bottom:1rem;">
+                <label style="font-size:0.84rem;font-weight:700;">Did you apply fertilizer?</label>
+                <div class="chip-group">
+                  <button type="button" class="choice-chip active" onclick="setFertChoice('Yes', this)">✅ Yes</button>
+                  <button type="button" class="choice-chip" onclick="setFertChoice('No', this)">❌ No</button>
+                  <button type="button" class="choice-chip" onclick="setFertChoice('Not decided', this)">⏳ Not decided</button>
+                  <button type="button" class="choice-chip" onclick="setFertChoice('I don\'t know', this)">❓ I don't know</button>
+                </div>
+              </div>
+              <div id="wiz-fert-details" class="grid-2" style="margin-bottom:1rem;">
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Fertilizer Name</label>
+                  <select id="f-fert-name" class="input-ctrl"><option>Urea (46% N)</option><option>DAP (18-46-0)</option><option>SSP (16% P)</option><option>MOP (60% K)</option><option>NPK 19-19-19</option><option>Organic / FYM</option></select>
+                </div>
+                <div>
+                  <label style="font-size:0.84rem;font-weight:700;">Quantity (kg/ha)</label>
+                  <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <input id="f-fert-qty" class="input-ctrl" type="number" step="5" value="45" />
+                    <label style="font-size:0.8rem;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="f-fert-idk" onchange="toggleInputIdK('f-fert-qty', this.checked)" /> Unknown</label>
+                  </div>
+                </div>
+              </div>
+
+              <div style="padding:1rem;border-radius:12px;background:#f8fafc;border:1px solid var(--border);margin-bottom:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.7rem;">
+                  <strong style="font-size:0.92rem;">🧪 Soil Health Card &amp; Moisture (Optional)</strong>
+                  <label style="font-size:0.82rem;cursor:pointer;"><input type="checkbox" id="f-has-shc" onchange="document.getElementById('shc-fields').style.display=this.checked?'grid':'none'" /> I have a Soil Health Card</label>
+                </div>
+                <div id="shc-fields" class="grid-2" style="display:none;margin-bottom:0.7rem;">
+                  <div><label style="font-size:0.8rem;font-weight:700;">Upload Card (Photo/PDF)</label><input type="file" class="input-ctrl" accept=".png,.jpg,.jpeg,.pdf" /></div>
+                  <div><label style="font-size:0.8rem;font-weight:700;">Soil pH</label><input id="f-soil-ph" class="input-ctrl" type="number" step="0.1" placeholder="e.g., 7.2" /></div>
+                  <div><label style="font-size:0.8rem;font-weight:700;">Organic Carbon (%)</label><input id="f-soil-oc" class="input-ctrl" type="number" step="0.05" placeholder="e.g., 0.55" /></div>
+                  <div><label style="font-size:0.8rem;font-weight:700;">Soil Texture</label><select id="f-soil-tex" class="input-ctrl"><option>Loam</option><option>Sandy Loam</option><option>Clay Loam</option><option>Sandy</option></select></div>
+                </div>
+                <div>
+                  <label style="font-size:0.82rem;font-weight:700;">Field Moisture Observation</label>
+                  <select id="f-moisture-obs" class="input-ctrl"><option>I don't know (Use Satellite Estimate)</option><option>Dry</option><option>Adequate / Moist</option><option>Wet</option></select>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;">
+                <button class="btn btn-outline" type="button" onclick="goWizardStep(2)">← Back</button>
+                <button class="btn btn-primary" type="button" onclick="goWizardStep(4)">Review &amp; Preview →</button>
+              </div>
+            </div>
+
+            <!-- Step 4: Review & Frontend Demo Preview -->
+            <div class="wiz-pane" id="wiz-pane-4">
+              <div id="wiz-review-box" style="padding:1rem;border-radius:12px;background:#f8fafc;border:1px solid var(--border);margin-bottom:1rem;font-size:0.9rem;"></div>
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
+                <button class="btn btn-outline" type="button" onclick="goWizardStep(3)">← Back</button>
+                <button class="btn btn-emerald" type="button" onclick="runFrontendDemoPrediction()">🌾 Save &amp; Show Demo Summary</button>
+              </div>
+              <div id="f-pred-result" style="display:none;margin-top:1.25rem;padding:1.2rem;border-radius:14px;background:#f0fdf4;border:1px solid #86efac;">
+                <h4 style="color:var(--primary);font-size:1.1rem;margin-bottom:0.5rem;">✅ Farm Summary Saved (Frontend Demo Preview)</h4>
+                <div id="f-pred-text" style="font-weight:600;color:var(--slate-900);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Farmer Tab: Interactive Map -->
+        <div id="ftab-map" class="ftab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+              <h3>📍 Interactive Farm Map (Click anywhere to select plot)</h3>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <input id="map-search-q" class="input-ctrl" style="width:210px;" placeholder="Search village / district..." />
+                <button class="btn btn-outline" onclick="searchPlaceOnMap()">🔍 Find</button>
+                <button class="btn btn-primary" onclick="requestDemoGPS()">📍 Get My Current Location</button>
+              </div>
+            </div>
+            <div id="farmer-leaflet-map" style="height:400px;border-radius:14px;border:1px solid var(--border);"></div>
+            <div id="map-coords-readout" style="margin-top:0.8rem;font-weight:600;color:var(--primary);">Click the map or use GPS to resolve State/District &amp; fetch live APIs</div>
+          </div>
+        </div>
+
+        <!-- Farmer Tab: My Farms -->
+        <div id="ftab-farms" class="ftab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+              <h3>🚜 My Saved Farms</h3>
+              <button class="btn btn-primary" style="padding:0.45rem 0.9rem;font-size:0.82rem;" onclick="switchFarmerTab('analyzer', document.querySelectorAll('#view-farmer .side-btn')[1])">+ Add New Farm</button>
+            </div>
+            <table class="data-table" id="farmer-farms-table">
+              <thead><tr><th>Farm Name</th><th>District / State</th><th>Area (ha)</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Farmer Tab: Reports -->
+        <div id="ftab-reports" class="ftab" style="display:none;">
+          <div class="panel-card">
+            <h3>📄 Farm Reports</h3>
+            <p style="color:var(--slate-500);margin:0.5rem 0 1rem;">Download your sesame suitability &amp; production summary.</p>
+            <button class="btn btn-primary" onclick="downloadFarmerSummaryJSON()">📥 Download Summary (.json)</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: ADMIN PANEL ==================== -->
+  <div id="view-admin" class="view">
+    <div class="portal-shell">
+      <aside class="sidebar admin-side">
+        <div>
+          <div class="brand" style="color:#fff;" onclick="switchView('landing')">
+            <span class="brand-badge">🛡️</span>
+            <span>SesameAI Admin</span>
+          </div>
+          <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.3rem;">Enterprise Control Center</div>
+          <div class="side-nav">
+            <button class="side-btn active" onclick="switchAdminTab('overview', this)">📈 Command Overview</button>
+            <button class="side-btn" onclick="switchAdminTab('users', this)">👥 User Management</button>
+            <button class="side-btn" onclick="switchAdminTab('farms', this)">🗺️ Farms &amp; Predictions</button>
+            <button class="side-btn" onclick="switchAdminTab('system', this)">🤖 Models &amp; API Health</button>
+            <button class="side-btn" onclick="switchAdminTab('audit', this)">📜 Audit Logs</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <button class="btn btn-outline" onclick="logoutUser('admin')">🚪 Logout</button>
+          <button class="btn btn-outline" onclick="switchView('landing')">← Front Page</button>
+        </div>
+      </aside>
+
+      <main class="portal-main">
+        <div class="topbar">
+          <div>
+            <h2 style="font-size:1.5rem;font-weight:800;">Administrator Command Center</h2>
+            <p style="color:var(--slate-500);font-size:0.9rem;">Reactive monitoring of farmers, farms, suitability analytics, and audit trails.</p>
+          </div>
+          <span class="badge badge-green" style="padding:0.45rem 0.85rem;font-size:0.8rem;">● All Frontend Modules Reactive</span>
+        </div>
+
+        <!-- Admin Tab: Overview -->
+        <div id="atab-overview" class="atab">
+          <div class="admin-telemetry-bar">
+            <div class="tele-chip"><span class="pulse-dot"></span> System Health: 99.8%</div>
+            <div class="tele-chip">🤖 Yield Model: CatBoost v1.0</div>
+            <div class="tele-chip">🌦️ Open-Meteo: Connected</div>
+            <div class="tele-chip">🛰️ SoilGrids v2.0: Ready</div>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="kpi-box"><div class="kpi-title">Registered Farmers</div><div class="kpi-val" id="adm-kpi-users">0</div><span class="badge badge-green">Active Accounts</span></div>
+            <div class="kpi-box"><div class="kpi-title">Registered Farms</div><div class="kpi-val" id="adm-kpi-farms">14</div><span class="badge badge-blue">Gujarat &amp; Rajasthan</span></div>
+            <div class="kpi-box"><div class="kpi-title">Predictions Logged</div><div class="kpi-val" id="adm-kpi-preds">28</div><span class="badge badge-green">Demo Telemetry</span></div>
+            <div class="kpi-box"><div class="kpi-title">Audit Events</div><div class="kpi-val" id="adm-kpi-audits">0</div><span class="badge badge-amber">Live Trail</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel-card">
+              <h3 style="margin-bottom:0.8rem;">Suitability Breakdown</h3>
+              <canvas id="adminSuitChart" height="180"></canvas>
+            </div>
+            <div class="panel-card">
+              <h3 style="margin-bottom:0.8rem;">Regional Average Yield (kg/ha)</h3>
+              <canvas id="adminYieldChart" height="180"></canvas>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h3 style="margin-bottom:0.8rem;">Monthly Prediction Volume Trend</h3>
+            <canvas id="adminTrendChart" height="95"></canvas>
+          </div>
+        </div>
+
+        <!-- Admin Tab: User Management -->
+        <div id="atab-users" class="atab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.8rem;">
+              <h3>👥 User Management (Database)</h3>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <input id="adm-user-search" class="input-ctrl" style="width:220px;" placeholder="Search username, name, phone..." oninput="renderAdminUsers()" />
+                <select id="adm-user-status-filter" class="input-ctrl" style="width:140px;" onchange="renderAdminUsers()">
+                  <option value="all">All Status</option>
+                  <option value="active">Active Only</option>
+                  <option value="inactive">Inactive Only</option>
+                </select>
+                <button class="btn btn-primary" type="button" onclick="toggleAdminAddUser()">+ New Farmer</button>
+              </div>
+            </div>
+            <form id="adm-add-user-form" onsubmit="submitAdminAddUser(event)" style="display:none;padding:1rem;background:#f8fafc;border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;">
+              <div class="grid-2" style="margin-bottom:0.8rem;">
+                <input id="adm-new-name" class="input-ctrl" placeholder="Full Name" required />
+                <input id="adm-new-user" class="input-ctrl" placeholder="Username (min 3 chars)" required />
+                <input id="adm-new-phone" class="input-ctrl" placeholder="Phone Number" />
+                <input id="adm-new-pass" class="input-ctrl" type="password" placeholder="Password (min 6 chars)" required />
+              </div>
+              <button class="btn btn-emerald" type="submit">Create Farmer Account in DB</button>
+            </form>
+            <table class="data-table" id="adm-users-table">
+              <thead><tr><th>ID</th><th>User</th><th>Username</th><th>Role</th><th>Farms</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Tab: Farms & Predictions -->
+        <div id="atab-farms" class="atab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.8rem;">
+              <h3>🗺️ Farms &amp; Predictions Registry</h3>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <select id="adm-pred-filter" class="input-ctrl" style="width:180px;" onchange="renderAdminPreds()">
+                  <option value="all">All Suitability</option>
+                  <option value="Suitable">Suitable</option>
+                  <option value="Moderately Suitable">Moderately Suitable</option>
+                </select>
+                <button class="btn btn-emerald" onclick="exportAdminPredsCSV()">📥 Export CSV</button>
+              </div>
+            </div>
+            <table class="data-table" id="adm-preds-table">
+              <thead><tr><th>Farm</th><th>Owner</th><th>District</th><th>Area (ha)</th><th>Suitability</th><th>Yield (kg/ha)</th><th>Risk</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Tab: Models & API Health -->
+        <div id="atab-system" class="atab" style="display:none;">
+          <div class="grid-2">
+            <div class="panel-card">
+              <h3 style="margin-bottom:1rem;">🤖 Active ML Models (Demo Registry)</h3>
+              <div style="display:flex;flex-direction:column;gap:0.9rem;">
+                <div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.88rem;"><span>CatBoost Yield Regressor</span><span class="badge badge-green">R² 0.681</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:9px;"><div class="v-bar-fill" style="width:82%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.88rem;"><span>CatBoost Suitability Classifier</span><span class="badge badge-green">Acc 89.7%</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:9px;"><div class="v-bar-fill" style="width:90%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.88rem;"><span>Weather Risk Analyzer</span><span class="badge badge-blue">Rule Engine v1</span></div><div class="v-bar-bg" style="background:#e2e8f0;height:9px;"><div class="v-bar-fill" style="width:95%;"></div></div></div>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+                <h3>🌐 External API Connectivity</h3>
+                <button class="btn btn-primary" style="padding:0.45rem 0.9rem;font-size:0.82rem;" onclick="pingAdminAPIs()">⚡ Ping All APIs</button>
+              </div>
+              <div id="adm-api-list">
+                <div class="api-status-row"><span><b>Open-Meteo Forecast API</b></span><span class="badge badge-green">● Online (42ms)</span></div>
+                <div class="api-status-row"><span><b>ISRIC SoilGrids v2.0</b></span><span class="badge badge-green">● Online (118ms)</span></div>
+                <div class="api-status-row"><span><b>NASA POWER Climate</b></span><span class="badge badge-green">● Online (165ms)</span></div>
+                <div class="api-status-row"><span><b>OpenStreetMap Nominatim</b></span><span class="badge badge-green">● Online (74ms)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab: Audit Logs -->
+        <div id="atab-audit" class="atab" style="display:none;">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+              <h3>📜 Administrator Audit Logs</h3>
+              <span class="badge badge-blue">Immutable Session Trail</span>
+            </div>
+            <table class="data-table" id="adm-audit-table">
+              <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js?v=3.1"></script>
+</body>
+</html>
